@@ -13,7 +13,7 @@ COPY . .
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && npm install && npm run build
 
-RUN chmod -R 775 storage bootstrap/cache
+RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs && chmod -R 775 storage bootstrap/cache
 
 EXPOSE 10000
 
