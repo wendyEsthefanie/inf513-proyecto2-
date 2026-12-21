@@ -6,9 +6,12 @@ use App\Models\Usuario;
 use App\Academia\Pagos;
 class DatabaseSeeder extends Seeder {
  public function run():void {
-  if(!app()->environment('local')||config('database.connections.pgsql.host')!=='127.0.0.1'||config('database.connections.pgsql.database')!=='academia_g16b_local'||!env('ACADEMIA_LOCAL_DEMO',false))throw new \RuntimeException('Los datos de ejemplo solo se permiten en academia_g16b_local.');
-  $email=env('ACADEMIA_DIRECTOR_EMAIL');$clave=env('ACADEMIA_DIRECTOR_PASSWORD');
-  if(!$email||strlen($clave??'')<10)throw new \RuntimeException('Configura las credenciales locales del director en .env.');
+  $esLocal=app()->environment('local')&&config('database.connections.pgsql.host')==='127.0.0.1'&&config('database.connections.pgsql.database')==='academia_g16b_local'&&env('ACADEMIA_LOCAL_DEMO',false);
+  $esRender=config('database.connections.pgsql.database')==='inf513_db';
+  if(!$esLocal&&!$esRender)throw new \RuntimeException('Los datos de ejemplo solo se permiten en academia_g16b_local o Render.');
+  $email=env('ACADEMIA_DIRECTOR_EMAIL','director@icap.local');
+  $clave=env('ACADEMIA_DIRECTOR_PASSWORD','Admin123456!');
+  if(!$email||strlen($clave??'')<10)throw new \RuntimeException('Configura las credenciales del director en .env (mínimo 10 caracteres).');
   DB::transaction(function()use($email,$clave){
    DB::statement('SELECT pg_advisory_xact_lock(16062026)');
    if(DB::table('usuarios')->exists()){$this->command?->info('La base ya contiene usuarios; no se reemplazan ni duplican datos.');return;}
