@@ -1,4 +1,4 @@
-﻿FROM php:8.3-cli
+FROM php:8.3-cli
 
 RUN apt-get update && apt-get install -y \
     git unzip libpq-dev libzip-dev libonig-dev libxml2-dev curl nodejs npm \
@@ -18,4 +18,4 @@ RUN mkdir -p storage/framework/sessions storage/framework/views storage/framewor
 
 EXPOSE 10000
 
-CMD mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs && php artisan config:clear && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
+CMD mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs && php artisan config:clear && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
